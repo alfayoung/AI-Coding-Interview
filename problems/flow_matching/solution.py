@@ -32,6 +32,7 @@ class MLP(nn.Module):
             nn.GELU(),
             nn.Linear(hidden, hidden),
             nn.GELU(),
+            nn.Linear(hidden, dim),
         )
 
     def forward(self, x: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
@@ -44,6 +45,7 @@ class MLP(nn.Module):
 class FlowMatching(nn.Module):
     def __init__(self, dim: int = 2, hidden: int = 128):
         super().__init__()
+        self.dim = dim
         self.model = MLP(dim=dim, hidden=hidden)
 
     def interpolate(self, x0: torch.Tensor, x1: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
@@ -63,8 +65,10 @@ class FlowMatching(nn.Module):
         return F.mse_loss(v_pred, v_gt)
 
     @torch.no_grad()
-    def sample(self, n: int, dim: int = 2, device: str = "cpu", n_steps: int = 100) -> torch.Tensor:
+    def sample(self, n: int, dim: int = None, device: str = "cpu", n_steps: int = 100) -> torch.Tensor:
         """Generate samples via Euler ODE integration from t=0 to t=1."""
+        if dim is None:
+            dim = self.dim
         x = torch.randn(n, dim, device=device)
         dt = 1.0 / n_steps
         for i in range(n_steps):

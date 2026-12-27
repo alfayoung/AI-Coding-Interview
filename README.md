@@ -25,6 +25,7 @@ Depending on the problem, one or both of the following may also be present:
 |---|---|---|
 | **Attention** | Cross-attention, Causal self-attention, Transformer block, Flash attention | 3/4 done |
 | **Math** | Gradient descent (linear regression), Softmax gradient, LayerNorm, BatchNorm | 0/4 |
+| **Backpropagation** | MLP backward, Attention backward | Scaffolded |
 | **Diffusion Models** | DDPM, Flow Matching | Scaffolded |
 | **Reinforcement Learning** | PPO, SAC, TD3 | 0/3 |
 

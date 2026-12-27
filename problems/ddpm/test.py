@@ -52,3 +52,12 @@ def test_compute_loss(shared_eps_model, inputs):
     loss = sol.compute_loss(inputs)
     assert loss.shape == ()
     assert loss.item() > 0
+
+
+def test_sample(shared_eps_model):
+    sol = DDPM(shared_eps_model, n_steps=N_STEPS)
+
+    torch.manual_seed(0)
+    out = sol.sample((4, D), device=torch.device("cpu"))
+    assert out.shape == (4, D)
+    assert torch.isfinite(out).all()

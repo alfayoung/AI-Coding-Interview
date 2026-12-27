@@ -11,6 +11,10 @@
 - [ ] LayerNorm
 - [ ] BatchNorm
 
+# Backpropagation
+- [ ] MLP (forward + backward by hand)
+- [ ] Attention (softmax + SDPA backward by hand)
+
 # Diffusion Models
 - [] DDPM
 - [] Flow Matching

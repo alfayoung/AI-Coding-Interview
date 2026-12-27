@@ -12,8 +12,11 @@ from sklearn.datasets import make_swiss_roll
 
 class Embedding:
     def __init__(self, dim1: int, dim2: int):
-        Q = torch.randn(dim1, dim2)
-        self.Q, _ = torch.linalg.qr(Q)
+        # QR of a (dim2, dim1) matrix gives orthonormal columns; transpose so
+        # self.Q is (dim1, dim2) with orthonormal rows and proj lifts dim1 -> dim2.
+        Q = torch.randn(dim2, dim1)
+        Q, _ = torch.linalg.qr(Q)
+        self.Q = Q.T
     
     def proj(self, x):
         return torch.matmul(x, self.Q)
@@ -37,20 +40,20 @@ def main():
     optim = torch.optim.Adam(model.parameters(), lr=1e-3)
     embedder = Embedding(2, 32)
 
-    n_epochs = 200
-    batch_size = 64
+    n_epochs = 3000
+    batch_size = 256
 
     for epoch in range(n_epochs):
         x1 = sample_swiss_roll(batch_size).to(device)
         x1 = embedder.proj(x1)
 
         loss = model(x1)
-        
+
         loss.backward()
         optim.step()
         optim.zero_grad()
 
-        if epoch % 20 == 0:
+        if epoch % 200 == 0:
             print(f"epoch {epoch:4d}  loss {loss.item():.4f}")
 
     # -- Visualise --
@@ -68,6 +71,7 @@ def main():
         ax.set_xlim(-3, 3)
         ax.set_ylim(-3, 3)
     plt.tight_layout()
+    plt.savefig("flow_matching_result.png", dpi=120)
     plt.show()
 
 if __name__ == "__main__":
